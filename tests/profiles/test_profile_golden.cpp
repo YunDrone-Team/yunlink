@@ -170,6 +170,11 @@ int main() {
            "0801120572656164791a4b727473703a2f2f7669657765723a736563726574403139322e"
            "3136382e31302e36303a383535342f66726f6e742f6d61696e3f70726f66696c653d6869"
            "676826746f6b656e3d6125324662");
+    auto dual_rtsp_response = rtsp_response;
+    dual_rtsp_response.set_wifi_rtsp_url("rtsp://192.168.20.149:8554/front/main");
+    assert(org::yunlink::media::v1::validate_camera_start_rtsp_response(dual_rtsp_response));
+    dual_rtsp_response.mutable_wifi_rtsp_url()->push_back('\n');
+    assert(!org::yunlink::media::v1::validate_camera_start_rtsp_response(dual_rtsp_response));
     rtsp_response.clear_rtsp_url();
     assert(!org::yunlink::media::v1::validate_camera_start_rtsp_response(rtsp_response));
     rtsp_response.set_error(org::yunlink::media::v1::MEDIA_OPERATION_FAILED);

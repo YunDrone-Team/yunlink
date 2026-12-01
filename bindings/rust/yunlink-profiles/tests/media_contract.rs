@@ -79,6 +79,7 @@ fn asset_list_contract_is_paged_and_keeps_thumbnail_relation_explicit() {
 fn rtsp_start_response_preserves_the_provider_url_byte_for_byte() {
     let response = media::CameraStartRtspResponse {
         error: media::MediaError::MediaOk as i32,
+        wifi_rtsp_url: String::new(),
         message: "ready".into(),
         rtsp_url: "rtsp://viewer:secret@192.168.10.60:8554/front/main?profile=high&token=a%2Fb"
             .into(),
@@ -91,6 +92,14 @@ fn rtsp_start_response_preserves_the_provider_url_byte_for_byte() {
         )
         .unwrap()
     );
+
+    let mut dual = response.clone();
+    dual.wifi_rtsp_url = "rtsp://192.168.20.149:8554/front/main".into();
+    validate_camera_start_rtsp_response(&dual).unwrap();
+    let encoded = dual.encode_to_vec();
+    assert_eq!(media::CameraStartRtspResponse::decode(encoded.as_slice()).unwrap(), dual);
+    dual.wifi_rtsp_url.push('\n');
+    assert!(validate_camera_start_rtsp_response(&dual).is_err());
 
     let mut invalid = response.clone();
     invalid.rtsp_url.clear();

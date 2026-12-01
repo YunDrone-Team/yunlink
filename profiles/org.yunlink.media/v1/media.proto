@@ -144,6 +144,8 @@ message CameraStartRtspResponse {
   MediaError error = 1;
   string message = 2;
   string rtsp_url = 3;
+  // Optional second listener on the vehicle's explicitly allowed Wi-Fi interface.
+  string wifi_rtsp_url = 4;
 }
 
 message CameraStopRtspRequest {

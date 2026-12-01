@@ -67,6 +67,9 @@ pub fn validate_camera_start_rtsp_response(
         .map_err(|_| "camera start RTSP response is invalid")?;
     (error != media::MediaError::Unspecified
         && response.message.len() <= 256
+        && response.wifi_rtsp_url.len() <= MEDIA_MAX_SOURCE_URI_BYTES
+        && !response.wifi_rtsp_url.bytes().any(|b| b < 0x20 || b == 0x7f)
+        && (error == media::MediaError::MediaOk || response.wifi_rtsp_url.is_empty())
         && response.rtsp_url.len() <= MEDIA_MAX_SOURCE_URI_BYTES
         && !response
             .rtsp_url

@@ -122,6 +122,9 @@ bool validate_camera_catalog_snapshot(const CameraCatalogSnapshot& snapshot, std
 bool validate_camera_start_rtsp_response(const CameraStartRtspResponse& response,
                                          std::string* error) {
     if (!valid_error(response.error()) || response.message().size() > kMediaMaxMessageBytes ||
+        response.wifi_rtsp_url().size() > kMediaMaxSourceUriBytes ||
+        contains_control(response.wifi_rtsp_url()) ||
+        (response.error() != MEDIA_OK && !response.wifi_rtsp_url().empty()) ||
         response.rtsp_url().size() > kMediaMaxSourceUriBytes ||
         contains_control(response.rtsp_url()) ||
         (response.error() == MEDIA_OK && response.rtsp_url().empty()) ||
