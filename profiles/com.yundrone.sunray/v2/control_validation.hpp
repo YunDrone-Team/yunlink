@@ -50,6 +50,9 @@ bool validate_gimbal_angle_goal(const GimbalAngleGoal& goal, std::string* error 
 bool validate_gimbal_rate_goal(const GimbalRateGoal& goal, std::string* error = nullptr);
 bool validate_gimbal_zoom_absolute_goal(const GimbalZoomAbsoluteGoal& goal,
                                         std::string* error = nullptr);
+// 2.23：采集分辨率设置。只做与型号无关的边界校验；档位合法性由驱动能力表裁决。
+bool validate_gimbal_set_video_resolution_goal(const GimbalSetVideoResolutionGoal& goal,
+                                               std::string* error = nullptr);
 
 }  // namespace com::yundrone::sunray::v2
 

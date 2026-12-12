@@ -498,4 +498,26 @@ bool validate_gimbal_zoom_absolute_goal(const GimbalZoomAbsoluteGoal& goal, std:
     return true;
 }
 
+bool validate_gimbal_set_video_resolution_goal(const GimbalSetVideoResolutionGoal& goal,
+                                               std::string* error) {
+    if (goal.stream_type() != 1U && goal.stream_type() != 2U) {
+        return fail(error, "gimbal video stream_type must be 1 (main) or 2 (sub)");
+    }
+    if (goal.width() == 0U || goal.height() == 0U) {
+        return fail(error, "gimbal video resolution width/height must be non-zero");
+    }
+    constexpr uint64_t kMaxPixels = 3840ULL * 2160ULL;
+    if (static_cast<uint64_t>(goal.width()) * goal.height() > kMaxPixels) {
+        return fail(error, "gimbal video resolution must not exceed 3840x2160");
+    }
+    // 驱动 SetVideoResolution.srv 的 bitrate_kbps 是 uint16；这里挡住装配前的溢出。
+    if (goal.bitrate_kbps() > 65535U) {
+        return fail(error, "gimbal video bitrate_kbps must fit uint16");
+    }
+    if (goal.frame_rate() > 60U) {
+        return fail(error, "gimbal video frame_rate must not exceed 60");
+    }
+    return true;
+}
+
 }  // namespace com::yundrone::sunray::v2

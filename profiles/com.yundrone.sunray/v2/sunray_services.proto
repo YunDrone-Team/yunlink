@@ -32,6 +32,46 @@ message GimbalZoomAbsoluteGoal {
   double zoom = 1;
 }
 
+// [SUNRAY 2026-12-12] SIYI 云台相机能力与采集分辨率控制（Sunray Profile 2.23）。
+// 能力值由机侧驱动发布，Bridge 只转发，不在通信层复制型号能力表。
+message VideoModeCapability {
+  uint32 width = 1;
+  uint32 height = 2;
+  uint32 bitrate_kbps = 3;
+  uint32 frame_rate = 4;
+  double max_zoom = 5;
+}
+
+message GimbalCapabilities {
+  int32 camera_model_id = 1;
+  string model = 2;
+  string hardware_id = 3;
+  bool supports_resolution_change = 4;
+  uint32 current_width = 5;
+  uint32 current_height = 6;
+  uint32 current_bitrate_kbps = 7;
+  uint32 current_frame_rate = 8;
+  repeated VideoModeCapability supported_video_modes = 9;
+  bool supports_zoom_step = 10;
+  bool supports_zoom_absolute = 11;
+  double zoom_min = 12;
+  double zoom_max = 13;
+  string active_stream_profile = 14;
+  repeated string supported_streams = 15;
+  bool supports_stream_profile_switch = 16;
+  // 分辨率切换已被驱动确认，但新的 DeviceInfo 尚未到达 Bridge。
+  // 客户端应暂缓下发变焦；Bridge 在确认前会拒绝 2.23 的变焦请求。
+  bool resolution_change_pending = 17;
+}
+
+message GimbalSetVideoResolutionGoal {
+  uint32 stream_type = 1;       // 1 = main，2 = sub
+  uint32 width = 2;
+  uint32 height = 3;
+  uint32 bitrate_kbps = 4;      // 0 = 采用驱动该档位推荐值
+  uint32 frame_rate = 5;        // 0 = 采用驱动该档位推荐值
+}
+
 message RuntimeDiagnostic {
   uint64 source_stamp_ns = 1;
   uint32 level = 2;
