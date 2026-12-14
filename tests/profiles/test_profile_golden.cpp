@@ -117,6 +117,14 @@ int main() {
     assert(org::yunlink::telemetry::v1::validate_summary_snapshot(summary));
     assert(hex(summary.SerializeAsString()) ==
            "080112180a0e6f72672e746573742e72656164791202080120012802");
+    org::yunlink::media::v1::YoloRequest start_detection;
+    start_detection.set_operation("start");
+    start_detection.set_camera_uid("front");
+    start_detection.set_model_id("a.plan");
+    assert(hex(start_detection.SerializeAsString()) == "0a057374617274120566726f6e741a06612e706c616e");
+    org::yunlink::media::v1::YoloResponse disabled;
+    disabled.set_max_streams(0);
+    assert(hex(disabled.SerializeAsString()) == "1000");
     org::yunlink::media::v1::CameraTakePhotoRequest photo_request;
     photo_request.set_camera_uid("front");
     assert(hex(photo_request.SerializeAsString()) == "0a0566726f6e74");

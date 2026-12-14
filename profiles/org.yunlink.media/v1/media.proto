@@ -354,3 +354,28 @@ message MediaFilePutCloseResponse {
   string message = 2;
   MediaFileEntry file = 3;
 }
+
+// Media 1.1. Entity-scoped detection management, RPC operations 1 / 2.
+message YoloRequest {
+  string operation = 1;
+  string camera_uid = 2;
+  string model_id = 3;
+}
+message YoloModel {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+message YoloTask {
+  string camera_uid = 1;
+  string model_id = 2;
+  string phase = 3;
+  string detail = 4;
+}
+message YoloResponse {
+  string error = 1;
+  // Presence including explicit zero, also on protoc 3.6.
+  oneof stream_capacity { uint32 max_streams = 2; }
+  repeated YoloModel models = 3;
+  repeated YoloTask tasks = 4;
+}

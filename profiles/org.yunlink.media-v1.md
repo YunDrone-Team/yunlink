@@ -57,3 +57,18 @@ re-checks the entity, session, path, size, and SHA-256 before sending bytes.
 
 The shared deterministic catalog and RTSP vectors are in
 [`v1/golden/media-library-v1-vectors.txt`](v1/golden/media-library-v1-vectors.txt).
+
+## Optional detection control (minor 1, digest `media-v1.1`)
+
+Require negotiated media >= 1.1 and entity capability `com.yundrone.sunray.yolo.v1`.
+Existing media types retain their 1.0 TypeRefs. Reliable ordered, single attached
+entity RPC: `YoloRequest` (1) → `YoloResponse` (2). `inspect` and `status` take
+no arguments; `start` requires camera_uid and opaque model_id, `stop` only
+camera_uid. Both mutations require media authority. A session ending does not
+stop an accepted task. Idempotent same-model start and absent-task stop.
+
+Success includes explicit max_streams (zero disables starts) and the entire
+task snapshot, plus the current model inventory only on inspect. Unique model
+IDs, at most one task per camera. `starting`, `running`, `stopping` consume a
+slot. `failed` carries detail but holds no resources. Request rejection is
+`error`, not a failed task. No binary model data, paths or detections on RPC.

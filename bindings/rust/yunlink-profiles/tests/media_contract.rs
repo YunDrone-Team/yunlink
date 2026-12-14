@@ -224,3 +224,21 @@ fn media_file_window_requires_explicit_capability_token() {
     assert_eq!(decoded.capability, "media-file-window-v1");
     assert_eq!(decoded.desired_window_size, 4);
 }
+
+#[test]
+fn yolo_start_and_zero_capacity_match_cpp() {
+    let request = media::YoloRequest {
+        operation: "start".into(),
+        camera_uid: "front".into(),
+        model_id: "a.plan".into(),
+    };
+    assert_eq!(
+        request.encode_to_vec(),
+        hex::decode("0a057374617274120566726f6e741a06612e706c616e").unwrap()
+    );
+    let response = media::YoloResponse::decode(&[0x10, 0x00][..]).unwrap();
+    assert_eq!(
+        response.stream_capacity,
+        Some(media::yolo_response::StreamCapacity::MaxStreams(0))
+    );
+}
