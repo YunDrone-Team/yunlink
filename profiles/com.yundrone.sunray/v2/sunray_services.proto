@@ -135,6 +135,43 @@ enum TeamDemoLifecycleMode {
   TEAM_DEMO_MANAGED_TAKEOFF_THEN_GOAL = 3;
 }
 
+// Read-only endpoint catalog, negotiated by com.yundrone.sunray.extension_catalog.v1.
+// schema_version is the inventory schema, not a release or installation version.
+message ExtensionCatalogRequest {}
+message ExtensionCategory {
+  string id = 1;
+  string parent_id = 2; // empty = root
+  string name = 3;
+  map<string, string> names = 4;
+  int32 order = 5;
+}
+message ExtensionModule {
+  string plugin_id = 1;
+  string category_id = 2; // empty = unclassified
+  string display_name = 3;
+  string description = 4;
+  string label = 5; // original build group, not a category
+  repeated string depends_on_modules = 6;
+  string pinned_revision = 7;
+  string source_revision = 8;
+  string source_state = 9;
+  oneof modification { bool source_modified = 10; } // absent = unknown
+  bool has_build_stamp = 11;
+  string installation_state = 12;
+}
+message ExtensionCatalog {
+  uint32 schema_version = 1;
+  string sunray_revision = 2;
+  string catalog_revision = 3;
+  repeated ExtensionCategory categories = 4;
+  repeated ExtensionModule modules = 5;
+}
+message ExtensionCatalogResponse {
+  bool success = 1;
+  string message = 2;
+  ExtensionCatalog catalog = 3;
+}
+
 message FeatureListRequest {}
 message FeatureListResponse {
   bool success = 1;
